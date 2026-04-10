@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>מערכת תביעות רכב</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f4f8;
+  --card: #ffffff;
+  --navy: #0f2044;
+  --navy2: #1a3260;
+  --accent: #e85d04;
+  --accent2: #f48c06;
+  --green: #2d9e5f;
+  --red: #e53935;
+  --blue: #1565c0;
+  --yellow: #f59e0b;
+  --text: #1a202c;
+  --text2: #4a5568;
+  --text3: #a0aec0;
+  --border: #e2e8f0;
+  --shadow: 0 4px 24px rgba(15,32,68,0.10);
+  --shadow2: 0 2px 8px rgba(15,32,68,0.07);
+  --radius: 16px;
+  --radius2: 10px;
+  --fs-base: 16px;
+  --fs-sm: 14px;
+  --fs-xs: 13px;
+  --fs-label: 13px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Heebo', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: var(--fs-base); }
+#header { background: var(--navy); padding: 0 20px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 16px rgba(0,0,0,0.18); }
+.logo { font-size: 20px; font-weight: 900; color: #fff; display: flex; align-items: center; gap: 10px; }
+.logo-icon { width: 38px; height: 38px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+.logo span { color: var(--accent2); font-weight: 400; font-size: 13px; display: block; }
+.header-stats { display: flex; gap: 20px; align-items: center; }
+.hstat { text-align: center; color: rgba(255,255,255,0.7); font-size: 13px; }
+.hstat strong { display: block; font-size: 22px; font-weight: 800; color: #fff; line-height: 1; }
+.hstat.green strong { color: #4ade80; }
+#nav { background: var(--navy2); padding: 0 16px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 3px solid rgba(255,255,255,0.06); }
+#nav::-webkit-scrollbar { display: none; }
+.nav-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 16px 8px; background: none; border: none; border-bottom: 3px solid transparent; color: rgba(255,255,255,0.55); cursor: pointer; font-family: 'Heebo', sans-serif; font-size: 13px; font-weight: 700; white-space: nowrap; margin-bottom: -3px; transition: all 0.18s; min-width: 75px; }
+.nav-btn .nicon { font-size: 22px; }
+.nav-btn:hover { color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.05); }
+.nav-btn.active { color: #fff; border-bottom-color: var(--accent); }
+.nbadge { background: var(--accent); color: #fff; border-radius: 20px; font-size: 10px; padding: 1px 6px; font-weight: 800; }
+#main { padding: 20px 16px; max-width: 960px; margin: 0 auto; }
+.page { display: none; animation: fadeIn 0.2s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow2); overflow: hidden; margin-bottom: 16px; border: 1px solid var(--border); }
+.card-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%); }
+.card-head h2 { font-size: 17px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px; }
+.card-body { padding: 20px; }
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.stat-box { background: var(--card); border-radius: var(--radius2); padding: 16px; text-align: center; border: 1px solid var(--border); box-shadow: var(--shadow2); }
+.stat-box .sv { font-size: 30px; font-weight: 900; }
+.stat-box .sl { font-size: 13px; color: var(--text2); margin-top: 4px; font-weight: 600; }
+.stat-box.open .sv { color: var(--blue); }
+.stat-box.process .sv { color: var(--yellow); }
+.stat-box.closed .sv { color: var(--green); }
+.stat-box.wait .sv { color: var(--accent); }
+.dash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+.dash-btn { background: var(--card); border: 2px solid var(--border); border-radius: var(--radius); padding: 22px 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; transition: all 0.2s; box-shadow: var(--shadow2); color: var(--text); }
+.dash-btn:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+.dash-btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border-color: var(--accent); color: #fff; }
+.dash-btn.private { background: linear-gradient(135deg, #1565c0, #1e88e5); border-color: #1565c0; color: #fff; }
+.db-icon { font-size: 34px; }
+.db-label { font-size: 14px; font-weight: 800; text-align: center; line-height: 1.3; }
+.db-count { font-size: 24px; font-weight: 900; color: var(--accent); }
+.dash-btn.primary .db-count, .dash-btn.private .db-count { color: #fff; }
+.form-section { background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius2); padding: 18px; margin-bottom: 16px; }
+.form-section-title { font-size: 15px; font-weight: 800; color: var(--navy); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 2px solid var(--border); }
+.fg { margin-bottom: 14px; }
+.fg label { display: block; font-size: var(--fs-label); font-weight: 700; color: var(--text2); margin-bottom: 6px; }
+.req { color: var(--accent); }
+input[type=text], input[type=tel], input[type=email], input[type=date],
+input[type=time], input[type=number], select, textarea {
+  width: 100%; background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius2);
+  padding: 10px 14px; color: var(--text); font-family: 'Heebo', sans-serif; font-size: 15px; transition: border-color 0.15s;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(232,93,4,0.1); }
+textarea { resize: vertical; min-height: 80px; }
+input::placeholder, textarea::placeholder { color: var(--text3); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.radio-group { display: flex; gap: 16px; flex-wrap: wrap; }
+.radio-opt { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--text2); }
+.radio-opt input { width: auto; accent-color: var(--accent); width: 18px; height: 18px; }
+.btn { border: none; border-radius: var(--radius2); padding: 11px 20px; font-family: 'Heebo', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all 0.15s; white-space: nowrap; text-decoration: none; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+.btn-green { background: var(--green); color: #fff; }
+.btn-whatsapp { background: #25D366; color: #fff; }
+.btn-ghost { background: none; border: 1.5px solid var(--border); color: var(--text2); }
+.btn-danger { background: #fee2e2; color: var(--red); border: 1px solid #fca5a5; }
+.btn-sm { padding: 6px 13px; font-size: 13px; }
+.btn-full { width: 100%; justify-content: center; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.file-upload-area { border: 2px dashed var(--border); border-radius: var(--radius2); padding: 18px; text-align: center; cursor: pointer; transition: all 0.2s; margin-bottom: 10px; }
+.file-upload-area:hover { border-color: var(--accent); background: #fff8f5; }
+.fua-icon { font-size: 28px; margin-bottom: 6px; }
+.fua-label { font-size: 15px; font-weight: 700; color: var(--navy); }
+.doc-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.doc-item { border: 1px solid var(--border); border-radius: var(--radius2); padding: 12px 14px; display: flex; align-items: center; gap: 10px; background: #fff; cursor: pointer; transition: all 0.15s; }
+.di-icon { font-size: 22px; flex-shrink: 0; }
+.di-name { flex: 1; font-size: 14px; font-weight: 600; }
+.di-status.ok { color: var(--green); font-weight: 700; font-size: 13px; }
+.di-status.missing { color: var(--text3); font-size: 13px; }
+.case-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: all 0.18s; box-shadow: var(--shadow2); }
+.cc-num { background: var(--navy); color: #fff; border-radius: 8px; padding: 8px 12px; font-size: 13px; font-weight: 800; min-width: 76px; text-align: center; flex-shrink: 0; }
+.cc-num.private { background: var(--blue); }
+.cc-info { flex: 1; }
+.cc-name { font-weight: 800; font-size: 16px; }
+.cc-meta { font-size: 14px; color: var(--text2); margin-top: 3px; }
+.badge { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.badge-open { background: #dbeafe; color: #1d4ed8; }
+.badge-process { background: #fef3c7; color: #92400e; }
+.badge-wait { background: #fed7aa; color: #9a3412; }
+.badge-closed { background: #d1fae5; color: #065f46; }
+.badge-private { background: #ede9fe; color: #5b21b6; }
+.contact-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius2); padding: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 14px; }
+.contact-avatar { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; font-weight: 800; color: #fff; }
+.contact-name { font-weight: 800; font-size: 16px; }
+.contact-meta { font-size: 14px; color: var(--text2); }
+.search-box { position: relative; margin-bottom: 16px; }
+.search-box input { padding-right: 44px; font-size: 15px; border-radius: 30px; }
+.search-box .si { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 18px; color: var(--text3); pointer-events: none; }
+.filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.filter-chip { background: var(--card); border: 1.5px solid var(--border); border-radius: 20px; padding: 6px 16px; font-family: 'Heebo', sans-serif; font-size: 14px; font-weight: 700; color: var(--text2); cursor: pointer; transition: all 0.15s; }
+.filter-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.status-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow2); }
+.sc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.sc-title { font-weight: 800; font-size: 16px; }
+.progress-bar { height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; margin-bottom: 8px; }
+.pb-fill { height: 100%; border-radius: 5px; transition: width 0.5s ease; }
+.reminder-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--radius2); border: 1px solid var(--border); margin-bottom: 10px; background: #fff; }
+.ri-title { font-weight: 700; font-size: 15px; }
+.ri-time { font-size: 13px; color: var(--text3); }
+.reminder-item.urgent { border-color: var(--accent); background: #fff8f5; }
+.reminder-item.overdue { border-color: var(--red); background: #fff5f5; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 300; display: flex; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(3px); }
+.modal-overlay.hidden { display: none; }
+.modal { background: #fff; border-radius: var(--radius); width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+.modal-lg { max-width: 720px; }
+.modal-head { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, var(--navy), var(--navy2)); position: sticky; top: 0; z-index: 1; }
+.modal-head h3 { font-size: 18px; font-weight: 800; color: #fff; }
+.modal-body { padding: 22px; }
+.modal-foot { padding: 16px 22px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+#toast-wrap { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); z-index: 999; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.toast { background: var(--navy); color: #fff; border-radius: 30px; padding: 12px 24px; font-size: 15px; font-weight: 600; box-shadow: 0 4px 20px rgba(0,0,0,0.25); white-space: nowrap; }
+.toast.ok { background: var(--green); }
+.toast.err { background: var(--red); }
+.empty-state { text-align: center; padding: 50px 20px; color: var(--text3); }
+.empty-state .ei { font-size: 52px; margin-bottom: 12px; }
+.empty-state h3 { font-size: 18px; font-weight: 700; color: var(--text2); margin-bottom: 8px; }
+.empty-state p { font-size: 15px; }
+.section-title { font-size: 14px; font-weight: 800; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin: 18px 0 10px; }
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+#alert-banner { position: fixed; top: 64px; left: 0; right: 0; z-index: 90; pointer-events: none; }
+.alert-item { background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; padding: 10px 22px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; pointer-events: all; }
+.alert-close { margin-right: auto; background: none; border: none; color: #fff; cursor: pointer; font-size: 20px; }
+.quote-box { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 2px solid #86efac; border-radius: var(--radius); padding: 18px; margin-top: 14px; }
+.quote-box h4 { font-size: 16px; font-weight: 800; color: var(--green); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.quote-line { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #86efac; font-size: 15px; }
+.quote-total { background: var(--green); color: #fff; border-radius: 10px; padding: 12px 16px; margin-top: 10px; display: flex; justify-content: space-between; font-weight: 800; font-size: 17px; }
+.damage-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-top: 8px; }
+.damage-zone { border: 2px solid var(--border); border-radius: 8px; padding: 8px 6px; text-align: center; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text2); transition: all 0.15s; user-select: none; }
+.damage-zone.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+.damage-zone .dz-icon { font-size: 20px; display: block; margin-bottom: 3px; }
+.client-type-btns { display: flex; gap: 10px; margin-bottom: 16px; }
+.ctype-btn { flex: 1; padding: 12px; border: 2px solid var(--border); border-radius: var(--radius2); background: #fff; cursor: pointer; text-align: center; font-family: 'Heebo',sans-serif; font-weight: 700; font-size: 15px; }
+.ctype-btn.active { border-color: var(--blue); background: #eff6ff; color: var(--blue); }
+.ctype-btn .cticon { font-size: 26px; display: block; margin-bottom: 4px; }
+#bottom-nav { display: none; }
+.bnav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: none; color: rgba(255,255,255,0.5); font-family: 'Heebo',sans-serif; font-size: 11px; font-weight: 700; cursor: pointer; padding: 5px 0; position: relative; }
+.bni { font-size: 24px; line-height: 1; }
+.bnav-btn.active { color: var(--accent2); }
+.bnbadge { position: absolute; top: 2px; right: calc(50% - 20px); background: var(--accent); color: #fff; border-radius: 20px; font-size: 10px; padding: 0 5px; font-weight: 800; line-height: 1.5; min-width: 16px; text-align: center; }
+@media (max-width: 640px) {
+  #nav { display: none; }
+  #bottom-nav { display: flex !important; position: fixed; bottom: 0; left: 0; right: 0; background: var(--navy); border-top: 1px solid rgba(255,255,255,0.1); z-index: 100; padding: 6px 0 max(6px, env(safe-area-inset-bottom)); }
+  #main { padding-bottom: 100px; }
+  .header-stats { display: none; }
+  .dash-grid { grid-template-columns: repeat(2, 1fr); }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .grid2, .grid3 { grid-template-columns: 1fr; }
+  .doc-list { grid-template-columns: 1fr; }
+  .damage-grid { grid-template-columns: repeat(3,1fr); }
+  .client-type-btns { flex-direction: column; }
+  .btn-row { flex-direction: column; }
+  .btn-row .btn { width: 100%; justify-content: center; }
+}
+</style>
+</head>
+<body>
+<div id="header">
+  <div class="logo">
+    <div class="logo-icon">🚗</div>
+    <div>תביעות רכב<span>Insurance Claims Pro</span></div>
+  </div>
+  <div class="header-stats">
+    <div class="hstat"><strong id="hs-open">0</strong>פתוחים</div>
+    <div class="hstat"><strong id="hs-process">0</strong>בטיפול</div>
+    <div class="hstat green"><strong id="hs-closed">0</strong>סגורים</div>
+  </div>
+</div>
+
+<div id="nav">
+  <button class="nav-btn active" onclick="goPage('dashboard')" id="nav-dashboard"><span class="nicon">🏠</span>ראשי</button>
+  <button class="nav-btn" onclick="goPage('new-case')" id="nav-new-case"><span class="nicon">➕</span>תביעה חדשה</button>
+  <button class="nav-btn" onclick="goPage('private')" id="nav-private"><span class="nicon">👤</span>לקוח פרטי</button>
+  <button class="nav-btn" onclick="goPage('cases')" id="nav-cases"><span class="nicon">📁</span>תיקים<span class="nbadge" id="nav-open-count">0</span></button>
+  <button class="nav-btn" onclick="goPage('docs')" id="nav-docs"><span class="nicon">📎</span>מסמכים</button>
+  <button class="nav-btn" onclick="goPage('contacts')" id="nav-contacts"><span class="nicon">👥</span>אנשי קשר</button>
+  <button class="nav-btn" onclick="goPage('search')" id="nav-search"><span class="nicon">🔍</span>חיפוש</button>
+  <button class="nav-btn" onclick="goPage('status')" id="nav-status"><span class="nicon">🔔</span>סטטוס</button>
+</div>
+
+<div id="alert-banner"></div>
+
+<div id="main">
+  <div class="page active" id="page-dashboard">
+    <div class="stats-row">
+      <div class="stat-box open"><div class="sv" id="st-open">0</div><div class="sl">פתוחים</div></div>
+      <div class="stat-box process"><div class="sv" id="st-process">0</div><div class="sl">בטיפול</div></div>
+      <div class="stat-box wait"><div class="sv" id="st-wait">0</div><div class="sl">ממתין</div></div>
+      <div class="stat-box closed"><div class="sv" id="st-closed">0</div><div class="sl">סגורים</div></div>
+    </div>
+    <div class="dash-grid">
+      <button class="dash-btn primary" onclick="goPage('new-case')"><span class="db-icon">➕</span><span class="db-label">תביעה חדשה</span></button>
+      <button class="dash-btn private" onclick="goPage('private')"><span class="db-icon">👤</span><span class="db-label">לקוח פרטי</span></button>
+      <button class="dash-btn" onclick="goPage('cases')"><span class="db-icon">📁</span><span class="db-label">תיקים פתוחים</span><span class="db-count" id="db-open">0</span></button>
+      <button class="dash-btn" onclick="goPage('docs')"><span class="db-icon">📎</span><span class="db-label">מסמכים</span></button>
+      <button class="dash-btn" onclick="goPage('contacts')"><span class="db-icon">👥</span><span class="db-label">אנשי קשר</span><span class="db-count" id="db-contacts">0</span></button>
+      <button class="dash-btn" onclick="goPage('search')"><span class="db-icon">🔍</span><span class="db-label">חיפוש תיק</span></button>
+      <button class="dash-btn" onclick="goPage('status')"><span class="db-icon">🔔</span><span class="db-label">סטטוס והתראות</span><span class="db-count" id="db-alerts"></span></button>
+    </div>
+    <div class="section-title">📋 תיקים אחרונים</div>
+    <div id="recent-cases-list"></div>
+  </div>
+
+  <div class="page" id="page-private">
+    <div class="card">
+      <div class="card-head"><h2>👤 לקוח פרטי – כרטיס עבודה</h2></div>
+      <div class="card-body">
+        <div class="form-section">
+          <div class="form-section-title">🏷️ סוג לקוח</div>
+          <div class="client-type-btns">
+            <button type="button" class="ctype-btn active" id="ctype-regular" onclick="setClientType('regular')"><span class="cticon">👤</span>לקוח רגיל</button>
+            <button type="button" class="ctype-btn" id="ctype-madrag" onclick="setClientType('madrag')"><span class="cticon">🏢</span>מדרג</button>
+            <button type="button" class="ctype-btn" id="ctype-aldan" onclick="setClientType('aldan')"><span class="cticon">🚘</span>אלדן</button>
+          </div>
+          <div class="fg">
+            <label>בחר לקוח קיים</label>
+            <div style="display:flex;gap:8px">
+              <select id="pc-client-sel" style="flex:1" onchange="loadExistingClient(this.value)">
+                <option value="">-- בחר לקוח מהרשימה --</option>
+              </select>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="clearPrivateForm()">+ לקוח חדש</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">👤 פרטי לקוח</div>
+          <div class="grid2">
+            <div class="fg"><label>שם לקוח <span class="req">*</span></label><input id="pc-name" placeholder="שם מלא"></div>
+            <div class="fg"><label>טלפון <span class="req">*</span></label><input id="pc-phone" type="tel" placeholder="050-0000000"></div>
+          </div>
+          <div class="fg"><label>כתובת</label><input id="pc-addr" placeholder="רחוב, עיר"></div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">🚗 פרטי הרכב</div>
+          <div class="grid2">
+            <div class="fg"><label>מספר רכב <span class="req">*</span></label><input id="pc-car" placeholder="123-45-678"></div>
+            <div class="fg"><label>קילומטראז' <span class="req">*</span></label><input id="pc-km" type="number" placeholder="85000"></div>
+          </div>
+          <div class="grid3">
+            <div class="fg"><label>יצרן</label><input id="pc-make" placeholder="טויוטה"></div>
+            <div class="fg"><label>דגם</label><input id="pc-model" placeholder="קורולה"></div>
+            <div class="fg"><label>שנה</label><input id="pc-year" type="number" placeholder="2020"></div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">💥 סוג ואזור הפגיעה</div>
+          <div class="fg">
+            <label>סוג התאונה</label>
+            <div class="radio-group">
+              <label class="radio-opt"><input type="radio" name="pc-type" value="rear"> פגיעה מאחור</label>
+              <label class="radio-opt"><input type="radio" name="pc-type" value="front"> פגיעה מלפנים</label>
+              <label class="radio-opt"><input type="radio" name="pc-type" value="side"> פגיעה בצד</label>
+              <label class="radio-opt"><input type="radio" name="pc-type" value="parking"> חניה</label>
+              <label class="radio-opt"><input type="radio" name="pc-type" value="other"> אחר</label>
+            </div>
+          </div>
+          <div class="fg">
+            <label>אזור המכה – בחר את כל האזורים הפגועים</label>
+            <div class="damage-grid" id="damage-zones">
+              <div class="damage-zone" onclick="toggleZone(this)" data-zone="פגוש קדמי"><span class="dz-icon">⬆️</span>פגוש קדמי</div>
+              <div class="damage-zone" onclick="toggleZone(this)" data-zone="קפוט"><span class="dz-icon">🔲</span>קפוט</div>
+              <div class="damage-zone" onclick="toggleZone(this)" data-zone="שמשה קדמית"><span class="dz-icon">🪟</span>שמשה קדמית</div>
+              <div class="damage-zone" onclick="toggleZone(this)" data-zone="גג"><span class="dz-icon">🔝</span>גג</div>
+              <div class="damage-zone" onclick="toggleZone(this)" data-zone="דלת קדמית ימין"><span class="dz-icon">🚪</span>דלת קד' ימין</div>
+              <div class="damage-zone" onclick="toggleZone(this)" data-zone="דלת קדמית שמאל"><span class="dz-icon">🚪</span>דלת קד' שמאל</div>
+              <div class="damage-zone" onclick="toggleZone(this)" data-zone="דלת אחורית ימין"><span class="dz-icon">🚪</span>דלת אח' ימין</div>
+              <div class="damage-zone" onclick="toggleZone(this)" data-zone="דלת אחורית שמאל"><span class="dz-icon">🚪</span>דלת אח' שמאל</div>
+              <div class="damage-zone" onclick="toggleZone(this)" data-zone="כנף קדמית ימין"><span class="dz-icon">◀️</span>כנף קד' ימין</div>
+              <div class="damage-zone" onclick="toggleZone(this)" data-zone="כנף קדמית שמאל"><span class="dz-icon">▶️</span>כנף קד' שמאל</div>
+              <div class="damage-zone" onclick="toggleZone(this)" data-zone="פגוש אחורי"><span class="dz-icon">⬇️</span>פגוש אחורי</div>
+              <div class="damage-zone" onclick="toggleZone(this)" data-zone="תא מטען"><span class="dz-icon">📦</span>תא מטען</div>
+            </div>
+          </div>
+          <div class="fg" style="margin-top:10px">
+            <label>✅ אזורים תקינים – ללא נזק</label>
+            <textarea id="pc-no-damage" placeholder="לדוגמה: פגוש אחורי תקין, דלתות ימין תקינות..." style="min-height:60px"></textarea>
+          </div>
+          <div class="fg">
+            <label>📷 תמונות רכב</label>
+            <div class="file-upload-area" onclick="document.getElementById('pc-photos').click()">
+              <div class="fua-icon">📷</div>
+              <div class="fua-label">לחץ להעלאת תמונות</div>
+              <p style="font-size:13px;color:var(--text3)">תמונות כל אזורי הרכב לתיעוד מלא</p>
+            </div>
+            <input type="file" id="pc-photos" multiple accept="image/*" style="display:none" onchange="handlePhotos(this,'pc-photos-prev')">
+            <div id="pc-photos-prev" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"></div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">💰 הצעת מחיר לעבודה</div>
+          <div id="work-items"></div>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="addWorkItem()">+ הוסף שורת עבודה</button>
+          <div style="margin-top:14px" class="grid2">
+            <div class="fg"><label>אחוז מע"מ</label>
+              <select id="pc-vat" onchange="calcQuote()">
+                <option value="18">18%</option>
+                <option value="17">17%</option>
+                <option value="0">ללא מע"מ</option>
+              </select>
+            </div>
+            <div class="fg"><label>הנחה ₪</label><input id="pc-discount" type="number" placeholder="0" oninput="calcQuote()"></div>
+          </div>
+          <div class="quote-box" id="quote-box">
+            <h4>💰 סיכום הצעת מחיר</h4>
+            <div class="quote-line"><span>סכום לפני מע"מ:</span><span id="q-before">₪0</span></div>
+            <div class="quote-line"><span>מע"מ:</span><span id="q-vat">₪0</span></div>
+            <div class="quote-line"><span>הנחה:</span><span id="q-discount">₪0</span></div>
+            <div class="quote-total"><span>סה"כ לתשלום:</span><span id="q-total">₪0</span></div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">📊 סטטוס כרטיס</div>
+          <div class="grid2">
+            <div class="fg"><label>סטטוס</label>
+              <select id="pc-status">
+                <option value="open">פתוח</option>
+                <option value="process">בטיפול</option>
+                <option value="wait">ממתין לאישור</option>
+                <option value="closed">סגור – לקוח נסגר</option>
+              </select>
+            </div>
+            <div class="fg"><label>הערות</label><input id="pc-notes" placeholder="הערות פנימיות"></div>
+          </div>
+          <div id="madrag-notice" style="display:none;background:#fef3c7;border:1px solid #fbbf24;border-radius:10px;padding:12px;font-size:14px;font-weight:700;color:#92400e;margin-top:8px">
+            🏢 תיק מדרג – חובה לדווח למדרג בעת סגירה!
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="savePrivateClient()">💾 שמור כרטיס</button>
+          <button type="button" class="btn btn-whatsapp" id="pc-whatsapp-btn" onclick="sendWhatsApp()" style="display:none">📱 שלח ללקוח בוואטסאפ לאישור</button>
+          <button type="button" class="btn btn-ghost" onclick="clearPrivateForm()">🗑️ נקה</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-new-case">
+    <div class="card">
+      <div class="card-head"><h2>➕ פתיחת תיק תביעה חדש</h2></div>
+      <div class="card-body">
+        <div class="form-section">
+          <div class="form-section-title">📊 סטטוס תיק</div>
+          <div class="grid2">
+            <div class="fg"><label>מספר תיק</label><input id="nc-num" readonly style="opacity:0.6"></div>
+            <div class="fg"><label>סטטוס</label><select id="nc-status"><option value="open">פתוח</option><option value="process">בטיפול</option><option value="wait">ממתין מסמכים</option><option value="closed">נסגר</option></select></div>
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">👤 פרטי לקוח</div>
+          <div class="grid2">
+            <div class="fg"><label>שם הלקוח <span class="req">*</span></label><input id="nc-client-name" placeholder="שם מלא"></div>
+            <div class="fg"><label>טלפון <span class="req">*</span></label><input id="nc-client-phone" type="tel" placeholder="050-0000000"></div>
+          </div>
+          <div class="fg"><label>כתובת</label><input id="nc-client-addr" placeholder="רחוב, עיר"></div>
+          <div class="divider"></div>
+          <div class="fg"><label>בחר שמאי</label>
+            <div style="display:flex;gap:8px"><select id="nc-surveyor" style="flex:1"><option value="">-- בחר שמאי --</option></select><button type="button" class="btn btn-ghost btn-sm" onclick="openModal('modal-surveyor')">+ הוסף שמאי</button></div>
+          </div>
+          <div class="fg"><label>בחר חברת ביטוח</label>
+            <div style="display:flex;gap:8px"><select id="nc-insurer" style="flex:1"><option value="">-- בחר חברת ביטוח --</option></select><button type="button" class="btn btn-ghost btn-sm" onclick="openModal('modal-insurer')">+ הוסף חברה</button></div>
+          </div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">🚗 טופס אירוע תאונת דרכים</div>
+          <div class="fg"><label>תאונה לפוליסה?</label><div class="radio-group"><label class="radio-opt"><input type="radio" name="nc-policy" value="yes" checked> כן</label><label class="radio-opt"><input type="radio" name="nc-policy" value="no"> לא</label></div></div>
+          <div class="grid2">
+            <div class="fg"><label>שם הנהג</label><input id="nc-driver" placeholder="שם מלא"></div>
+            <div class="fg"><label>מספר רכב</label><input id="nc-car" placeholder="123-45-678"></div>
+          </div>
+          <div class="grid3">
+            <div class="fg"><label>יצרן רכב</label><input id="nc-make" placeholder="טויוטה"></div>
+            <div class="fg"><label>דגם</label><input id="nc-model" placeholder="קורולה"></div>
+            <div class="fg"><label>שנת ייצור</label><input id="nc-year" type="number" placeholder="2020"></div>
+          </div>
+          <div class="grid2">
+            <div class="fg"><label>חברת ביטוח מבוטח</label><input id="nc-insname" placeholder="שם החברה"></div>
+            <div class="fg"><label>שם בעל הרכב</label><input id="nc-owner" placeholder="שם מלא"></div>
+          </div>
+          <div class="grid2">
+            <div class="fg"><label>תאריך התאונה <span class="req">*</span></label><input id="nc-date" type="date"></div>
+            <div class="fg"><label>שעת התאונה</label><input id="nc-time" type="time"></div>
+          </div>
+          <div class="fg"><label>מיקום התאונה</label><input id="nc-location" placeholder="רחוב, עיר, צומת"></div>
+          <div class="fg"><label>סוג התאונה</label>
+            <div class="radio-group">
+              <label class="radio-opt"><input type="radio" name="nc-type" value="rear"> פגיעה מאחור</label>
+              <label class="radio-opt"><input type="radio" name="nc-type" value="front"> פגיעה מלפנים</label>
+              <label class="radio-opt"><input type="radio" name="nc-type" value="side"> פגיעה בצד</label>
+              <label class="radio-opt"><input type="radio" name="nc-type" value="parking"> חניה</label>
+              <label class="radio-opt"><input type="radio" name="nc-type" value="other"> אחר</label>
+            </div>
+          </div>
+          <div class="fg"><label>תיאור התאונה</label><textarea id="nc-desc" placeholder="תאר את האירוע..."></textarea></div>
+          <div class="fg"><label>האם יש נפגעים?</label><div class="radio-group"><label class="radio-opt"><input type="radio" name="nc-injured" value="yes"> כן</label><label class="radio-opt"><input type="radio" name="nc-injured" value="no" checked> לא</label></div></div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title">🔄 פרטי צד ג'</div>
+          <div class="grid2">
+            <div class="fg"><label>שם הנהג השני</label><input id="nc-3rd-name" placeholder="שם מלא"></div>
+            <div class="fg"><label>מספר רכב צד ג'</label><input id="nc-3rd-car" placeholder="123-45-678"></div>
+          </div>
+          <div class="grid2">
+            <div class="fg"><label>טלפון צד ג'</label><input id="nc-3rd-phone" type="tel"></div>
+            <div class="fg"><label>חברת ביטוח צד ג'</label><input id="nc-3rd-ins"></div>
+          </div>
+          <div class="fg"><label>מספר פוליסה צד ג'</label><input id="nc-3rd-policy"></div>
+          <div class="fg"><label>שוטר מטפל?</label><div class="radio-group"><label class="radio-opt"><input type="radio" name="nc-police" value="yes" onchange="togglePolice(true)"> כן</label><label class="radio-opt"><input type="radio" name="nc-police" value="no" checked onchange="togglePolice(false)"> לא</label></div></div>
+          <div id="police-num-wrap" style="display:none"><div class="fg"><label>מספר תיק משטרה</label><input id="nc-police-num"></div></div>
+          <div class="fg"><label>📷 תמונות מהאירוע</label>
+            <div class="file-upload-area" onclick="document.getElementById('upload-event-photos').click()"><div class="fua-icon">📷</div><div class="fua-label">לחץ להעלאת תמונות</div><p style="font-size:13px;color:var(--text3)">תמונות זירה ונזק</p></div>
+            <input type="file" id="upload-event-photos" multiple accept="image/*" style="display:none" onchange="handlePhotos(this,'event-photos-preview')">
+            <div id="event-photos-preview" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"></div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="saveCase()">💾 שמור תיק תביעה</button>
+          <button type="button" class="btn btn-ghost" onclick="clearNewCase()">🗑️ נקה טופס</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-cases">
+    <div class="card">
+      <div class="card-head"><h2>📁 כל התיקים</h2><button type="button" class="btn btn-primary btn-sm" onclick="goPage('new-case')">+ תיק חדש</button></div>
+      <div class="card-body">
+        <div class="filter-row" id="cases-filters">
+          <button type="button" class="filter-chip active" onclick="filterCases('all',this)">הכל</button>
+          <button type="button" class="filter-chip" onclick="filterCases('open',this)">פתוח</button>
+          <button type="button" class="filter-chip" onclick="filterCases('process',this)">בטיפול</button>
+          <button type="button" class="filter-chip" onclick="filterCases('wait',this)">ממתין</button>
+          <button type="button" class="filter-chip" onclick="filterCases('closed',this)">נסגר</button>
+          <button type="button" class="filter-chip" onclick="filterCases('private',this)">לקוחות פרטיים</button>
+        </div>
+        <div id="cases-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-docs">
+    <div class="card">
+      <div class="card-head"><h2>📎 מסמכים</h2>
+        <select id="docs-case-sel" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:8px;padding:5px 10px;font-family:Heebo,sans-serif;font-size:14px" onchange="loadCaseDocs(this.value)"><option value="">-- בחר תיק --</option></select>
+      </div>
+      <div class="card-body"><div class="doc-list" id="docs-list"><div class="empty-state"><div class="ei">📎</div><h3>בחר תיק להצגת מסמכים</h3></div></div></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-contacts">
+    <div class="card">
+      <div class="card-head"><h2>👥 אנשי קשר</h2><button type="button" class="btn btn-primary btn-sm" onclick="openModal('modal-contact')">+ הוסף</button></div>
+      <div class="card-body">
+        <div class="filter-row">
+          <button type="button" class="filter-chip active" onclick="filterContacts('all',this)">הכל</button>
+          <button type="button" class="filter-chip" onclick="filterContacts('client',this)">לקוחות</button>
+          <button type="button" class="filter-chip" onclick="filterContacts('surveyor',this)">שמאים</button>
+          <button type="button" class="filter-chip" onclick="filterContacts('insurer',this)">חברות ביטוח</button>
+          <button type="button" class="filter-chip" onclick="filterContacts('supplier',this)">ספקים</button>
+        </div>
+        <div id="contacts-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-search">
+    <div class="card">
+      <div class="card-head"><h2>🔍 חיפוש תיק</h2></div>
+      <div class="card-body">
+        <div class="search-box"><span class="si">🔍</span><input type="text" placeholder="שם לקוח, מספר רכב, מספר תיק..." oninput="doSearch(this.value)"></div>
+        <div id="search-results"><div class="empty-state"><div class="ei">🔍</div><h3>הקלד לחיפוש</h3></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-status">
+    <div class="card">
+      <div class="card-head"><h2>🔔 סטטוס והתראות</h2></div>
+      <div class="card-body">
+        <div class="section-title">⚡ פעולות דחופות</div>
+        <div id="urgent-reminders"></div>
+        <div class="section-title" style="margin-top:20px">📊 סטטוס תיקים</div>
+        <div id="status-cases-list"></div>
+        <div class="section-title" style="margin-top:20px">⏰ הגדר תזכורת</div>
+        <div class="form-section">
+          <div class="grid2">
+            <div class="fg"><label>תיק</label><select id="rem-case"><option value="">-- כללי --</option></select></div>
+            <div class="fg"><label>כותרת</label><input id="rem-title" placeholder="לדוגמה: להתקשר לשמאי"></div>
+          </div>
+          <div class="grid2">
+            <div class="fg"><label>תאריך</label><input id="rem-date" type="date"></div>
+            <div class="fg"><label>שעה</label><input id="rem-time" type="time"></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-full" onclick="saveReminder()">🔔 שמור תזכורת</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="bottom-nav">
+  <button class="bnav-btn active" onclick="goPage('dashboard')" id="bnav-dashboard"><span class="bni">🏠</span>ראשי</button>
+  <button class="bnav-btn" onclick="goPage('new-case')" id="bnav-new-case"><span class="bni">➕</span>תביעה</button>
+  <button class="bnav-btn" onclick="goPage('private')" id="bnav-private"><span class="bni">👤</span>פרטי</button>
+  <button class="bnav-btn" onclick="goPage('cases')" id="bnav-cases"><span class="bni">📁</span>תיקים<span class="bnbadge" id="bnav-count">0</span></button>
+  <button class="bnav-btn" onclick="goPage('status')" id="bnav-status"><span class="bni">🔔</span>סטטוס</button>
+</div>
+
+<div class="modal-overlay hidden" id="modal-surveyor">
+  <div class="modal">
+    <div class="modal-head"><h3>➕ הוספת שמאי חדש</h3><button type="button" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.3)" onclick="closeModal('modal-surveyor')">✕</button></div>
+    <div class="modal-body">
+      <div class="fg"><label>שם שמאי *</label><input id="sv-name" placeholder="שם מלא"></div>
+      <div class="fg"><label>טלפון</label><input id="sv-phone" type="tel" placeholder="050-0000000"></div>
+      <div class="fg"><label>אימייל</label><input id="sv-email" type="email" placeholder="email@example.com"></div>
+      <div class="fg"><label>מספר תיק שמאי</label><input id="sv-num" placeholder="אם קיים"></div>
+    </div>
+    <div class="modal-foot"><button type="button" class="btn btn-ghost" onclick="closeModal('modal-surveyor')">ביטול</button><button type="button" class="btn btn-primary" onclick="saveSurveyor()">💾 שמור</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="modal-insurer">
+  <div class="modal">
+    <div class="modal-head"><h3>➕ הוספת חברת ביטוח</h3><button type="button" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.3)" onclick="closeModal('modal-insurer')">✕</button></div>
+    <div class="modal-body">
+      <div class="fg"><label>שם חברת ביטוח *</label><input id="ins-name" placeholder="שם החברה"></div>
+      <div class="fg"><label>טלפון מחלקת תביעות</label><input id="ins-phone" type="tel"></div>
+      <div class="fg"><label>אימייל לתביעות צד ג'</label><input id="ins-email" type="email"></div>
+      <div class="fg"><label>מספר פוליסה</label><input id="ins-policy"></div>
+    </div>
+    <div class="modal-foot"><button type="button" class="btn btn-ghost" onclick="closeModal('modal-insurer')">ביטול</button><button type="button" class="btn btn-primary" onclick="saveInsurer()">💾 שמור</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="modal-contact">
+  <div class="modal">
+    <div class="modal-head"><h3>➕ איש קשר חדש</h3><button type="button" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.3)" onclick="closeModal('modal-contact')">✕</button></div>
+    <div class="modal-body">
+      <div class="fg"><label>שם *</label><input id="ct-name" placeholder="שם מלא"></div>
+      <div class="fg"><label>סוג</label><select id="ct-type"><option value="client">לקוח פרטי</option><option value="surveyor">שמאי</option><option value="insurer">חברת ביטוח</option><option value="supplier">ספק</option></select></div>
+      <div class="fg"><label>טלפון</label><input id="ct-phone" type="tel"></div>
+      <div class="fg"><label>אימייל</label><input id="ct-email" type="email"></div>
+      <div class="fg"><label>חברה</label><input id="ct-company"></div>
+      <div class="fg"><label>הערות</label><textarea id="ct-notes"></textarea></div>
+    </div>
+    <div class="modal-foot"><button type="button" class="btn btn-ghost" onclick="closeModal('modal-contact')">ביטול</button><button type="button" class="btn btn-primary" onclick="saveContact()">💾 שמור</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="modal-case-detail">
+  <div class="modal modal-lg">
+    <div class="modal-head"><h3 id="cd-title">פרטי תיק</h3><button type="button" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.3)" onclick="closeModal('modal-case-detail')">✕</button></div>
+    <div class="modal-body" id="cd-body"></div>
+    <div class="modal-foot"><button type="button" class="btn btn-ghost" onclick="closeModal('modal-case-detail')">סגור</button><button type="button" class="btn btn-danger btn-sm" id="cd-delete-btn">🗑️ מחק</button><button type="button" class="btn btn-primary" id="cd-status-btn">עדכן סטטוס</button></div>
+  </div>
+</div>
+
+<div id="toast-wrap"></div>
+
+<script>
+const STORAGE_KEY = 'claimsv3_working_v2';
+const DB = { cases: [], contacts: [], surveyors: [], insurers: [], reminders: [], privateClients: [] };
+let _id = Date.now();
+let currentClientType = 'regular';
+let currentCasesFilter = 'all';
+let currentContactsFilter = 'all';
+const DOC_TYPES = [
+  {key:'license_front',name:'רישיון נהיגה – קדמי',icon:'🪪'},
+  {key:'license_back',name:'רישיון נהיגה – אחורי',icon:'🪪'},
+  {key:'bank_form',name:'טופס חשבון בנק',icon:'🏦'},
+  {key:'check_poa',name:"צ'ק / יפוי כוח",icon:'📄'},
+  {key:'no_claims',name:'אישור העדר תביעות',icon:'📋'},
+  {key:'info_office',name:'טופס למשרד מידע',icon:'📝'},
+  {key:'demand',name:'טופס דרישה',icon:'📑'},
+  {key:'car_license',name:'רישיון רכב',icon:'🚗'},
+  {key:'garage_invoice',name:'חשבונית מוסך',icon:'🔧'},
+  {key:'survey_report',name:'דוח שמאי',icon:'🔍'},
+  {key:'no_claim_form',name:'טופס אי הגשת תביעה',icon:'📃'}
+];
+
+function pad(n){ return String(n).padStart(2,'0'); }
+function today(){ const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function uid(){ return 'id' + (++_id); }
+function fdate(d){ if(!d) return ''; try { return new Date(d).toLocaleDateString('he-IL'); } catch(e){ return d; } }
+function fmt(n){ return '₪' + Number(n || 0).toLocaleString('he-IL', {minimumFractionDigits:0, maximumFractionDigits:0}); }
+function toast(msg, type=''){ const el = document.createElement('div'); el.className = 'toast ' + type; el.textContent = msg; document.getElementById('toast-wrap').appendChild(el); setTimeout(() => el.remove(), 2800); }
+function row(label, val){ return val ? `<div style="font-size:15px;padding:5px 0;border-bottom:1px solid var(--border)"><span style="color:var(--text2);font-weight:700">${label}:</span> ${val}</div>` : ''; }
+function showAlert(msg){ const banner = document.getElementById('alert-banner'); const div = document.createElement('div'); div.className='alert-item'; div.innerHTML=`<span>🔔</span><span>${msg}</span><button class="alert-close" onclick="this.parentElement.remove()">✕</button>`; banner.appendChild(div); setTimeout(() => div.remove(), 9000); }
+
+function load(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      Object.assign(DB, parsed);
+    }
+  } catch(e) {}
+}
+function save(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(DB)); }
+  catch(e){ toast('שגיאה בשמירה', 'err'); }
+}
+function normalizeData(){
+  DB.cases = Array.isArray(DB.cases) ? DB.cases : [];
+  DB.contacts = Array.isArray(DB.contacts) ? DB.contacts : [];
+  DB.surveyors = Array.isArray(DB.surveyors) ? DB.surveyors : [];
+  DB.insurers = Array.isArray(DB.insurers) ? DB.insurers : [];
+  DB.reminders = Array.isArray(DB.reminders) ? DB.reminders : [];
+  DB.privateClients = Array.isArray(DB.privateClients) ? DB.privateClients : [];
+}
+function nextCaseNum(){ const nums = DB.cases.filter(c => !c.isPrivate).map(c => parseInt(String(c.num || '').replace(/\D/g, '')) || 0); return 'T-' + ((nums.length ? Math.max(...nums) : 1000) + 1); }
+function nextPrivNum(){ const nums = DB.privateClients.map(c => parseInt(String(c.num || '').replace(/\D/g, '')) || 0); return 'P-' + ((nums.length ? Math.max(...nums) : 100) + 1); }
+
+function openModal(id){ const el = document.getElementById(id); if(el) el.classList.remove('hidden'); }
+function closeModal(id){ const el = document.getElementById(id); if(el) el.classList.add('hidden'); }
+function bindModalClose(){
+  document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', function(e){ if(e.target === this) closeModal(this.id); });
+  });
+}
+
+function goPage(page){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pageEl = document.getElementById('page-' + page);
+  if(pageEl) pageEl.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+  const nav = document.getElementById('nav-' + page);
+  const bnav = document.getElementById('bnav-' + page);
+  if(nav) nav.classList.add('active');
+  if(bnav) bnav.classList.add('active');
+
+  if(page === 'dashboard') renderDashboard();
+  if(page === 'new-case') initNewCase();
+  if(page === 'private') initPrivate();
+  if(page === 'cases') renderCases(currentCasesFilter);
+  if(page === 'docs') renderDocsPage();
+  if(page === 'contacts') renderContacts(currentContactsFilter);
+  if(page === 'status') renderStatus();
+}
+
+function setClientType(type){
+  currentClientType = type;
+  ['regular','madrag','aldan'].forEach(t => {
+    const el = document.getElementById('ctype-' + t);
+    if(el) el.classList.toggle('active', t === type);
+  });
+  document.getElementById('madrag-notice').style.display = type === 'madrag' ? 'block' : 'none';
+}
+function initPrivate(){
+  const sel = document.getElementById('pc-client-sel');
+  sel.innerHTML = '<option value="">-- בחר לקוח מהרשימה --</option>' + DB.privateClients
+    .sort((a,b) => (a.name || '').localeCompare(b.name || '', 'he'))
+    .map(c => `<option value="${c.id}">${c.name || ''} – ${c.carNum || ''}</option>`).join('');
+  if(!document.querySelector('#work-items .work-item')) addWorkItem();
+  calcQuote();
+}
+function loadExistingClient(id){
+  const c = DB.privateClients.find(x => x.id === id);
+  if(!c) return;
+  document.getElementById('pc-name').value = c.name || '';
+  document.getElementById('pc-phone').value = c.phone || '';
+  document.getElementById('pc-addr').value = c.addr || '';
+  document.getElementById('pc-car').value = c.carNum || '';
+  document.getElementById('pc-km').value = c.km || '';
+  document.getElementById('pc-make').value = c.make || '';
+  document.getElementById('pc-model').value = c.model || '';
+  document.getElementById('pc-year').value = c.year || '';
+  document.getElementById('pc-status').value = c.status || 'open';
+  document.getElementById('pc-notes').value = c.notes || '';
+  document.getElementById('pc-no-damage').value = c.noDamage || '';
+  setClientType(c.clientType || 'regular');
+  document.querySelectorAll('input[name="pc-type"]').forEach(r => r.checked = false);
+  const typeMapReverse = { 'פגיעה מאחור': 'rear', 'פגיעה מלפנים': 'front', 'פגיעה בצד': 'side', 'חניה': 'parking', 'אחר': 'other' };
+  const selectedType = typeMapReverse[c.accType];
+  if(selectedType){
+    const radio = document.querySelector(`input[name="pc-type"][value="${selectedType}"]`);
+    if(radio) radio.checked = true;
+  }
+  document.querySelectorAll('.damage-zone').forEach(z => z.classList.remove('selected'));
+  (c.damageZones || []).forEach(zone => {
+    document.querySelectorAll('.damage-zone').forEach(el => {
+      if(el.getAttribute('data-zone') === zone) el.classList.add('selected');
+    });
+  });
+  document.getElementById('work-items').innerHTML = '';
+  if(Array.isArray(c.workItems) && c.workItems.length){
+    c.workItems.forEach(item => addWorkItem(item.desc || '', item.amount || ''));
+  } else {
+    addWorkItem();
+  }
+  document.getElementById('pc-vat').value = String(c.vatPct ?? 18);
+  document.getElementById('pc-discount').value = c.discount || '';
+  document.getElementById('pc-photos-prev').innerHTML = '';
+  document.getElementById('pc-whatsapp-btn').style.display = 'flex';
+  calcQuote();
+  toast('✅ לקוח נטען','ok');
+}
+function clearPrivateForm(){
+  ['pc-name','pc-phone','pc-addr','pc-car','pc-km','pc-make','pc-model','pc-year','pc-notes','pc-no-damage','pc-discount'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+  document.getElementById('pc-client-sel').value = '';
+  document.getElementById('pc-status').value = 'open';
+  document.getElementById('pc-vat').value = '18';
+  document.querySelectorAll('.damage-zone').forEach(z => z.classList.remove('selected'));
+  document.querySelectorAll('input[name="pc-type"]').forEach(r => r.checked = false);
+  document.getElementById('work-items').innerHTML = '';
+  addWorkItem();
+  document.getElementById('pc-photos-prev').innerHTML = '';
+  document.getElementById('pc-whatsapp-btn').style.display = 'none';
+  setClientType('regular');
+  calcQuote();
+}
+function toggleZone(el){ el.classList.toggle('selected'); }
+function escapeAttr(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function addWorkItem(desc = '', amount = ''){
+  const div = document.createElement('div');
+  div.className = 'work-item';
+  div.style.cssText = 'display:flex;gap:8px;margin-bottom:10px;align-items:center';
+  div.innerHTML = `<input placeholder="פירוט עבודה" style="flex:2" value="${escapeAttr(desc)}" oninput="calcQuote()"><input type="number" placeholder="סכום ₪" style="flex:1" value="${escapeAttr(amount)}" oninput="calcQuote()"><button type="button" class="btn btn-ghost btn-sm" onclick="removeWorkItem(this)">✕</button>`;
+  document.getElementById('work-items').appendChild(div);
+  calcQuote();
+}
+function removeWorkItem(btn){
+  const wrap = document.getElementById('work-items');
+  const row = btn.closest('.work-item');
+  if(row) row.remove();
+  if(!wrap.querySelector('.work-item')) addWorkItem();
+  calcQuote();
+}
+function calcQuote(){
+  let subtotal = 0;
+  document.querySelectorAll('#work-items .work-item').forEach(item => {
+    const amountInput = item.querySelectorAll('input')[1];
+    subtotal += parseFloat(amountInput && amountInput.value || 0);
+  });
+  const vatPct = parseFloat(document.getElementById('pc-vat').value || 18) / 100;
+  const discount = parseFloat(document.getElementById('pc-discount').value || 0);
+  const vatAmt = subtotal * vatPct;
+  const total = Math.max(0, subtotal + vatAmt - discount);
+  document.getElementById('q-before').textContent = fmt(subtotal);
+  document.getElementById('q-vat').textContent = fmt(vatAmt);
+  document.getElementById('q-discount').textContent = discount > 0 ? ('-' + fmt(discount)) : fmt(0);
+  document.getElementById('q-total').textContent = fmt(total);
+}
+function getWorkItems(){
+  const items = [];
+  document.querySelectorAll('#work-items .work-item').forEach(item => {
+    const inputs = item.querySelectorAll('input');
+    const desc = inputs[0] ? inputs[0].value.trim() : '';
+    const amount = parseFloat(inputs[1] ? inputs[1].value : 0);
+    if(desc || amount > 0) items.push({ desc: desc || 'עבודה', amount: amount || 0 });
+  });
+  return items;
+}
+function getSelectedZones(){ return Array.from(document.querySelectorAll('.damage-zone.selected')).map(z => z.getAttribute('data-zone')); }
+function handlePhotos(input, previewId){
+  const prev = document.getElementById(previewId);
+  if(!prev) return;
+  Array.from(input.files || []).forEach(f => {
+    const r = new FileReader();
+    r.onload = e => {
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      img.style.cssText = 'width:64px;height:64px;object-fit:cover;border-radius:8px;border:2px solid var(--border)';
+      prev.appendChild(img);
+    };
+    r.readAsDataURL(f);
+  });
+  if((input.files || []).length) toast(`📷 ${(input.files || []).length} תמונות הועלו`, 'ok');
+}
+function savePrivateClient(){
+  const name = document.getElementById('pc-name').value.trim();
+  const phone = document.getElementById('pc-phone').value.trim();
+  const car = document.getElementById('pc-car').value.trim();
+  if(!name){ toast('אנא הזן שם לקוח', 'err'); return; }
+  if(!phone){ toast('אנא הזן טלפון', 'err'); return; }
+  if(!car){ toast('אנא הזן מספר רכב', 'err'); return; }
+
+  const workItems = getWorkItems();
+  const subtotal = workItems.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const vatPctNum = parseFloat(document.getElementById('pc-vat').value || 18);
+  const vatPct = vatPctNum / 100;
+  const discount = parseFloat(document.getElementById('pc-discount').value || 0);
+  const vatAmt = subtotal * vatPct;
+  const total = Math.max(0, subtotal + vatAmt - discount);
+
+  const accType = document.querySelector('input[name="pc-type"]:checked') ? document.querySelector('input[name="pc-type"]:checked').value : '';
+  const typeMap = { rear:'פגיעה מאחור', front:'פגיעה מלפנים', side:'פגיעה בצד', parking:'חניה', other:'אחר' };
+  const existing = DB.privateClients.find(c => c.phone === phone && c.carNum === car);
+
+  const data = {
+    id: existing ? existing.id : uid(),
+    num: existing ? existing.num : nextPrivNum(),
+    clientType: currentClientType,
+    name,
+    phone,
+    addr: document.getElementById('pc-addr').value.trim(),
+    carNum: car,
+    km: document.getElementById('pc-km').value.trim(),
+    make: document.getElementById('pc-make').value.trim(),
+    model: document.getElementById('pc-model').value.trim(),
+    year: document.getElementById('pc-year').value.trim(),
+    accType: typeMap[accType] || accType,
+    damageZones: getSelectedZones(),
+    noDamage: document.getElementById('pc-no-damage').value.trim(),
+    workItems,
+    vatPct: vatPctNum,
+    discount,
+    subtotal,
+    vatAmt,
+    total,
+    notes: document.getElementById('pc-notes').value.trim(),
+    status: document.getElementById('pc-status').value,
+    createdAt: existing ? existing.createdAt : new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+
+  if(existing) Object.assign(existing, data);
+  else DB.privateClients.push(data);
+
+  let caseRec = DB.cases.find(c => c.id === data.id);
+  if(caseRec){
+    Object.assign(caseRec, {
+      num: data.num, status: data.status, clientName: data.name, clientPhone: data.phone,
+      carNum: data.carNum, carMake: data.make, carModel: data.model, carYear: data.year,
+      km: data.km, accType: data.accType, isPrivate: true, clientType: data.clientType,
+      total: data.total, docs: caseRec.docs || {}, updatedAt: new Date().toISOString()
+    });
+  } else {
+    DB.cases.push({
+      id: data.id, num: data.num, status: data.status, clientName: data.name, clientPhone: data.phone,
+      carNum: data.carNum, carMake: data.make, carModel: data.model, carYear: data.year,
+      km: data.km, accType: data.accType, location: '', accDate: today(), isPrivate: true,
+      clientType: data.clientType, total: data.total, docs: {}, createdAt: data.createdAt, updatedAt: data.updatedAt
+    });
+  }
+
+  if(!DB.contacts.find(c => c.phone === phone && c.type === 'client')){
+    DB.contacts.push({ id: uid(), name, type: 'client', phone, email: '', company: '', notes: '' });
+  }
+
+  save();
+  updateStats();
+  initPrivate();
+  document.getElementById('pc-client-sel').value = data.id;
+  document.getElementById('pc-whatsapp-btn').style.display = 'flex';
+  toast('✅ כרטיס לקוח נשמר', 'ok');
+}
+function sendWhatsApp(){
+  const name = document.getElementById('pc-name').value.trim();
+  const phone = document.getElementById('pc-phone').value.replace(/\D/g, '');
+  const car = document.getElementById('pc-car').value.trim();
+  if(!name || !phone || !car){ toast('חסרים שם, טלפון או מספר רכב', 'err'); return; }
+  const items = getWorkItems();
+  const vatPct = parseFloat(document.getElementById('pc-vat').value || 18) / 100;
+  const discount = parseFloat(document.getElementById('pc-discount').value || 0);
+  const subtotal = items.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const vatAmt = subtotal * vatPct;
+  const total = Math.max(0, subtotal + vatAmt - discount);
+  let msg = `שלום ${name} 👋\n\nהצעת מחיר לרכב ${car}:\n\n`;
+  items.forEach(i => { if(i.desc) msg += `• ${i.desc}: ₪${Number(i.amount || 0).toLocaleString()}\n`; });
+  msg += `\nלפני מע"מ: ₪${Math.round(subtotal).toLocaleString()}`;
+  msg += `\nמע"מ (${Math.round(vatPct * 100)}%): ₪${Math.round(vatAmt).toLocaleString()}`;
+  if(discount > 0) msg += `\nהנחה: -₪${discount.toLocaleString()}`;
+  msg += `\n\n✅ סה"כ לתשלום: ₪${Math.round(total).toLocaleString()}`;
+  msg += `\n\nאנא אשר/י את העבודה בהודעת חזרה.\n\nתודה! 🚗`;
+  window.open(`https://wa.me/972${phone.replace(/^0/, '')}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function populateSurveyors(){
+  const sel = document.getElementById('nc-surveyor');
+  const current = sel.value;
+  sel.innerHTML = '<option value="">-- בחר שמאי --</option>' + DB.surveyors.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  sel.value = current;
+}
+function populateInsurers(){
+  const sel = document.getElementById('nc-insurer');
+  const current = sel.value;
+  sel.innerHTML = '<option value="">-- בחר חברת ביטוח --</option>' + DB.insurers.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+  sel.value = current;
+}
+function saveSurveyor(){
+  const name = document.getElementById('sv-name').value.trim();
+  if(!name){ toast('אנא הזן שם שמאי', 'err'); return; }
+  const sv = { id: uid(), name, phone: document.getElementById('sv-phone').value.trim(), email: document.getElementById('sv-email').value.trim(), num: document.getElementById('sv-num').value.trim() };
+  DB.surveyors.push(sv);
+  DB.contacts.push({ id: uid(), name, type: 'surveyor', phone: sv.phone, email: sv.email, company: '', notes: '' });
+  save();
+  populateSurveyors();
+  closeModal('modal-surveyor');
+  ['sv-name','sv-phone','sv-email','sv-num'].forEach(id => document.getElementById(id).value = '');
+  renderContacts(currentContactsFilter);
+  updateStats();
+  toast('✅ שמאי נוסף', 'ok');
+}
+function saveInsurer(){
+  const name = document.getElementById('ins-name').value.trim();
+  if(!name){ toast('אנא הזן שם חברה', 'err'); return; }
+  const ins = { id: uid(), name, phone: document.getElementById('ins-phone').value.trim(), email: document.getElementById('ins-email').value.trim(), policy: document.getElementById('ins-policy').value.trim() };
+  DB.insurers.push(ins);
+  DB.contacts.push({ id: uid(), name, type: 'insurer', phone: ins.phone, email: ins.email, company: name, notes: '' });
+  save();
+  populateInsurers();
+  closeModal('modal-insurer');
+  ['ins-name','ins-phone','ins-email','ins-policy'].forEach(id => document.getElementById(id).value = '');
+  renderContacts(currentContactsFilter);
+  updateStats();
+  toast('✅ חברת ביטוח נוספה', 'ok');
+}
+function saveContact(){
+  const name = document.getElementById('ct-name').value.trim();
+  if(!name){ toast('אנא הזן שם', 'err'); return; }
+  DB.contacts.push({
+    id: uid(),
+    name,
+    type: document.getElementById('ct-type').value,
+    phone: document.getElementById('ct-phone').value.trim(),
+    email: document.getElementById('ct-email').value.trim(),
+    company: document.getElementById('ct-company').value.trim(),
+    notes: document.getElementById('ct-notes').value.trim()
+  });
+  save();
+  closeModal('modal-contact');
+  ['ct-name','ct-phone','ct-email','ct-company','ct-notes'].forEach(id => document.getElementById(id).value = '');
+  renderContacts(currentContactsFilter);
+  updateStats();
+  toast('✅ איש קשר נוסף', 'ok');
+}
+function renderContacts(filter){
+  currentContactsFilter = filter || 'all';
+  const el = document.getElementById('contacts-list');
+  let list = DB.contacts.slice();
+  if(currentContactsFilter !== 'all') list = list.filter(c => c.type === currentContactsFilter);
+  const tc = { client:'#1565c0', surveyor:'#7c3aed', insurer:'#065f46', supplier:'#92400e' };
+  const tl = { client:'לקוח', surveyor:'שמאי', insurer:'חברת ביטוח', supplier:'ספק' };
+  el.innerHTML = list.length ? list.map(c => `
+    <div class="contact-card">
+      <div class="contact-avatar" style="background:${tc[c.type] || '#374151'}">${(c.name || '?').charAt(0)}</div>
+      <div style="flex:1">
+        <div class="contact-name">${c.name}</div>
+        <div class="contact-meta">${tl[c.type] || c.type}${c.company ? ' · ' + c.company : ''}${c.phone ? ' · ' + c.phone : ''}</div>
+      </div>
+      <div style="display:flex;gap:6px">${c.phone ? `<a href="tel:${c.phone}" class="btn btn-ghost btn-sm">📞</a>` : ''}<button type="button" class="btn btn-danger btn-sm" onclick="deleteContact('${c.id}')">✕</button></div>
+    </div>`).join('') : `<div class="empty-state"><div class="ei">👥</div><h3>אין אנשי קשר</h3></div>`;
+}
+function filterContacts(type, btn){ document.querySelectorAll('#page-contacts .filter-chip').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderContacts(type); }
+function deleteContact(id){ DB.contacts = DB.contacts.filter(c => c.id !== id); save(); renderContacts(currentContactsFilter); updateStats(); toast('🗑️ איש קשר נמחק'); }
+
+function initNewCase(){
+  document.getElementById('nc-num').value = nextCaseNum();
+  if(!document.getElementById('nc-date').value) document.getElementById('nc-date').value = today();
+  populateSurveyors();
+  populateInsurers();
+}
+function togglePolice(show){ document.getElementById('police-num-wrap').style.display = show ? 'block' : 'none'; }
+function saveCase(){
+  const name = document.getElementById('nc-client-name').value.trim();
+  const phone = document.getElementById('nc-client-phone').value.trim();
+  const date = document.getElementById('nc-date').value;
+  if(!name){ toast('אנא הזן שם לקוח', 'err'); return; }
+  if(!phone){ toast('אנא הזן טלפון לקוח', 'err'); return; }
+  if(!date){ toast('אנא בחר תאריך תאונה', 'err'); return; }
+  const sv = DB.surveyors.find(s => s.id === document.getElementById('nc-surveyor').value);
+  const ins = DB.insurers.find(i => i.id === document.getElementById('nc-insurer').value);
+  const typeChecked = document.querySelector('input[name="nc-type"]:checked');
+  const accType = typeChecked ? typeChecked.value : 'other';
+  const typeMap = { rear:'פגיעה מאחור', front:'פגיעה מלפנים', side:'פגיעה בצד', parking:'חניה', other:'אחר' };
+  const record = {
+    id: uid(), num: document.getElementById('nc-num').value || nextCaseNum(), status: document.getElementById('nc-status').value,
+    clientName: name, clientPhone: phone, clientAddr: document.getElementById('nc-client-addr').value.trim(),
+    surveyorName: sv ? sv.name : '', insurerName: ins ? ins.name : '',
+    driverName: document.getElementById('nc-driver').value.trim(), carNum: document.getElementById('nc-car').value.trim(),
+    carMake: document.getElementById('nc-make').value.trim(), carModel: document.getElementById('nc-model').value.trim(),
+    carYear: document.getElementById('nc-year').value.trim(), accDate: date, accTime: document.getElementById('nc-time').value,
+    location: document.getElementById('nc-location').value.trim(), accType: typeMap[accType] || accType,
+    desc: document.getElementById('nc-desc').value.trim(), hasInjured: document.querySelector('input[name="nc-injured"]:checked').value === 'yes',
+    thirdName: document.getElementById('nc-3rd-name').value.trim(), thirdCar: document.getElementById('nc-3rd-car').value.trim(),
+    thirdPhone: document.getElementById('nc-3rd-phone').value.trim(), thirdIns: document.getElementById('nc-3rd-ins').value.trim(),
+    thirdPolicy: document.getElementById('nc-3rd-policy').value.trim(), hasPolice: document.querySelector('input[name="nc-police"]:checked').value === 'yes',
+    policeNum: document.getElementById('nc-police-num').value.trim(), docs: {}, isPrivate:false, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+  };
+  DB.cases.push(record);
+  if(!DB.contacts.find(c => c.phone === phone && c.type === 'client')) DB.contacts.push({ id: uid(), name, type: 'client', phone, email: '', company: '', notes: '' });
+  save();
+  clearNewCase();
+  updateStats();
+  renderCases('all');
+  toast('✅ תיק תביעה נשמר', 'ok');
+  goPage('cases');
+}
+function clearNewCase(){
+  document.querySelectorAll('#page-new-case input:not([readonly]), #page-new-case textarea').forEach(el => el.value = '');
+  document.querySelectorAll('#page-new-case select').forEach(el => { if(el.id === 'nc-status') el.value = 'open'; else el.value = ''; });
+  document.querySelectorAll('input[name="nc-policy"]').forEach((el, idx) => el.checked = idx === 0);
+  document.querySelectorAll('input[name="nc-injured"]').forEach(el => el.checked = el.value === 'no');
+  document.querySelectorAll('input[name="nc-police"]').forEach(el => el.checked = el.value === 'no');
+  document.querySelectorAll('input[name="nc-type"]').forEach(el => el.checked = false);
+  document.getElementById('police-num-wrap').style.display = 'none';
+  document.getElementById('event-photos-preview').innerHTML = '';
+  initNewCase();
+}
+
+function renderCases(filter){
+  currentCasesFilter = filter || 'all';
+  let list = DB.cases.slice();
+  if(currentCasesFilter === 'private') list = list.filter(c => c.isPrivate);
+  else if(currentCasesFilter !== 'all') list = list.filter(c => c.status === currentCasesFilter);
+  list.sort((a,b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  const el = document.getElementById('cases-list');
+  const sm = { open:'badge-open', process:'badge-process', wait:'badge-wait', closed:'badge-closed' };
+  const sl = { open:'פתוח', process:'בטיפול', wait:'ממתין', closed:'נסגר' };
+  const ctLabel = { regular:'לקוח רגיל', madrag:'מדרג', aldan:'אלדן' };
+  el.innerHTML = list.length ? list.map(c => `
+    <div class="case-card" onclick="showCaseDetail('${c.id}')">
+      <div class="cc-num ${c.isPrivate ? 'private' : ''}">${c.num || ''}</div>
+      <div class="cc-info">
+        <div class="cc-name">${c.clientName || '--'}</div>
+        <div class="cc-meta">🚗 ${c.carNum || '--'} · 📅 ${fdate(c.accDate)}${c.isPrivate && c.clientType ? ' · ' + (ctLabel[c.clientType] || c.clientType) : ''}${c.total ? ' · 💰 ' + fmt(c.total) : ''}</div>
+        ${c.surveyorName ? `<div style="font-size:13px;color:var(--text3)">שמאי: ${c.surveyorName}</div>` : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <span class="badge ${sm[c.status] || ''}">${sl[c.status] || c.status || ''}</span>
+        ${c.isPrivate ? '<span class="badge badge-private" style="font-size:11px">פרטי</span>' : ''}
+      </div>
+    </div>`).join('') : `<div class="empty-state"><div class="ei">📁</div><h3>אין תיקים עדיין</h3><p>לחץ "תביעה חדשה" להתחיל</p></div>`;
+}
+function filterCases(filter, btn){ document.querySelectorAll('#cases-filters .filter-chip').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderCases(filter); }
+function showCaseDetail(id){
+  const c = DB.cases.find(x => x.id === id);
+  if(!c) return;
+  const pc = DB.privateClients.find(x => x.id === id);
+  const sm = { open:'badge-open', process:'badge-process', wait:'badge-wait', closed:'badge-closed' };
+  const sl = { open:'פתוח', process:'בטיפול', wait:'ממתין', closed:'נסגר' };
+  document.getElementById('cd-title').textContent = `תיק ${c.num || ''} – ${c.clientName || ''}`;
+  let body = `<div style="display:grid;gap:8px">
+    <div style="margin-bottom:8px"><span class="badge ${sm[c.status] || ''}">${sl[c.status] || ''}</span>${c.isPrivate ? '<span class="badge badge-private" style="margin-right:6px">לקוח פרטי</span>' : ''}</div>
+    ${row('👤 לקוח', (c.clientName || '') + (c.clientPhone ? ' · ' + c.clientPhone : ''))}
+    ${row('🚗 רכב', [c.carNum, c.carMake, c.carModel, c.carYear].filter(Boolean).join(' · '))}
+    ${c.km ? row('📍 קילומטראז', c.km + ' ק"מ') : ''}
+    ${row('📅 תאריך', fdate(c.accDate) + (c.accTime ? ' ' + c.accTime : ''))}
+    ${c.location ? row('📍 מיקום', c.location) : ''}
+    ${c.accType ? row('💥 סוג', c.accType) : ''}`;
+  if(pc){
+    if(pc.damageZones && pc.damageZones.length) body += row('🔨 אזורי נזק', pc.damageZones.join(', '));
+    if(pc.noDamage) body += row('✅ ללא נזק', pc.noDamage);
+    if(pc.workItems && pc.workItems.length){
+      body += `<div style="padding:8px;background:#f8fafc;border-radius:8px;margin-top:6px"><strong>פירוט עבודה:</strong>`;
+      pc.workItems.forEach(i => { body += `<div style="font-size:14px;display:flex;justify-content:space-between;padding:3px 0"><span>${i.desc}</span><span>${fmt(i.amount)}</span></div>`; });
+      body += `<div style="border-top:1px solid var(--border);margin-top:6px;padding-top:6px;font-weight:800;display:flex;justify-content:space-between"><span>לפני מע"מ:</span><span>${fmt(pc.subtotal)}</span></div>`;
+      body += `<div style="font-size:13px;display:flex;justify-content:space-between"><span>מע"מ ${pc.vatPct}%:</span><span>${fmt(pc.vatAmt)}</span></div>`;
+      if(pc.discount > 0) body += `<div style="font-size:13px;display:flex;justify-content:space-between"><span>הנחה:</span><span>-${fmt(pc.discount)}</span></div>`;
+      body += `<div style="background:var(--green);color:#fff;border-radius:8px;padding:8px 10px;margin-top:6px;font-weight:800;font-size:16px;display:flex;justify-content:space-between"><span>סה"כ:</span><span>${fmt(pc.total)}</span></div></div>`;
+    }
+  }
+  if(c.thirdName) body += `<div style="padding:10px;background:#f8fafc;border-radius:8px;font-size:14px"><strong>צד ג':</strong> ${c.thirdName}${c.thirdCar ? ' · ' + c.thirdCar : ''}${c.thirdPhone ? ' · ' + c.thirdPhone : ''}</div>`;
+  body += `</div>
+    <div style="margin-top:14px">
+      <label style="font-size:14px;font-weight:700;color:var(--text2)">עדכן סטטוס</label>
+      <select id="cd-status-sel" style="width:100%;margin-top:6px">
+        <option value="open" ${c.status==='open'?'selected':''}>פתוח</option>
+        <option value="process" ${c.status==='process'?'selected':''}>בטיפול</option>
+        <option value="wait" ${c.status==='wait'?'selected':''}>ממתין</option>
+        <option value="closed" ${c.status==='closed'?'selected':''}>סגור – לקוח נסגר</option>
+      </select>
+    </div>`;
+  if(pc && pc.phone){ body += `<div style="margin-top:12px"><button type="button" class="btn btn-whatsapp btn-full" onclick="sendWAFromDetail('${pc.id}')">📱 שלח לאישור בוואטסאפ</button></div>`; }
+  document.getElementById('cd-body').innerHTML = body;
+  document.getElementById('cd-delete-btn').onclick = function(){ deleteCase(id); closeModal('modal-case-detail'); };
+  document.getElementById('cd-status-btn').onclick = function(){ updateCaseStatus(id, document.getElementById('cd-status-sel').value); };
+  openModal('modal-case-detail');
+}
+function sendWAFromDetail(privateClientId){
+  const pc = DB.privateClients.find(x => x.id === privateClientId);
+  if(!pc){ toast('אין נתוני הצעת מחיר', 'err'); return; }
+  const p = String(pc.phone || '').replace(/\D/g, '');
+  if(!p){ toast('אין טלפון ללקוח', 'err'); return; }
+  let msg = `שלום ${pc.name} 👋\n\nהצעת מחיר לרכב ${pc.carNum}:\n\n`;
+  (pc.workItems || []).forEach(i => { if(i.desc) msg += `• ${i.desc}: ₪${Number(i.amount || 0).toLocaleString()}\n`; });
+  msg += `\nלפני מע"מ: ₪${Math.round(pc.subtotal || 0).toLocaleString()}\nמע"מ: ₪${Math.round(pc.vatAmt || 0).toLocaleString()}`;
+  if(pc.discount > 0) msg += `\nהנחה: -₪${Number(pc.discount).toLocaleString()}`;
+  msg += `\n\n✅ סה"כ: ₪${Math.round(pc.total || 0).toLocaleString()}\n\nאנא אשר/י את העבודה.\n\nתודה! 🚗`;
+  window.open(`https://wa.me/972${p.replace(/^0/, '')}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+function updateCaseStatus(id, status){
+  const c = DB.cases.find(x => x.id === id);
+  if(!c) return;
+  c.status = status;
+  c.updatedAt = new Date().toISOString();
+  const pc = DB.privateClients.find(x => x.id === id);
+  if(pc){
+    pc.status = status;
+    pc.updatedAt = new Date().toISOString();
+    if(status === 'closed' && pc.clientType === 'madrag') toast('🏢 זכור לדווח למדרג', 'err');
+  }
+  save();
+  updateStats();
+  renderCases(currentCasesFilter);
+  renderDashboard();
+  renderStatus();
+  closeModal('modal-case-detail');
+  toast('✅ סטטוס עודכן', 'ok');
+}
+function deleteCase(id){
+  if(!confirm('למחוק את התיק?')) return;
+  DB.cases = DB.cases.filter(c => c.id !== id);
+  DB.privateClients = DB.privateClients.filter(c => c.id !== id);
+  save();
+  updateStats();
+  renderCases(currentCasesFilter);
+  renderDashboard();
+  renderDocsPage();
+  toast('🗑️ תיק נמחק');
+}
+
+function renderDocsPage(){
+  const sel = document.getElementById('docs-case-sel');
+  sel.innerHTML = '<option value="">-- בחר תיק --</option>' + DB.cases.map(c => `<option value="${c.id}">${c.num} – ${c.clientName || ''}</option>`).join('');
+}
+function loadCaseDocs(caseId){
+  const el = document.getElementById('docs-list');
+  if(!caseId){ el.innerHTML = '<div class="empty-state"><div class="ei">📎</div><h3>בחר תיק</h3></div>'; return; }
+  const c = DB.cases.find(x => x.id === caseId);
+  if(!c){ el.innerHTML = '<div class="empty-state"><div class="ei">📎</div><h3>תיק לא נמצא</h3></div>'; return; }
+  c.docs = c.docs || {};
+  el.innerHTML = DOC_TYPES.map(d => `
+    <div class="doc-item" onclick="document.getElementById('docfile-${d.key}').click()">
+      <span class="di-icon">${d.icon}</span>
+      <span class="di-name">${d.name}</span>
+      <span class="di-status ${c.docs[d.key] ? 'ok' : 'missing'}">${c.docs[d.key] ? '✓ הועלה' : '—'}</span>
+      <input type="file" id="docfile-${d.key}" accept="image/*,.pdf,.doc,.docx" onchange="markDoc('${caseId}','${d.key}','${d.name}',this)" style="display:none">
+    </div>`).join('');
+}
+function markDoc(caseId, docKey, docName, input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  const c = DB.cases.find(x => x.id === caseId);
+  if(!c) return;
+  c.docs = c.docs || {};
+  c.docs[docKey] = file.name;
+  c.updatedAt = new Date().toISOString();
+  save();
+  loadCaseDocs(caseId);
+  toast('✅ ' + docName + ' הועלה', 'ok');
+}
+
+function doSearch(q){
+  const el = document.getElementById('search-results');
+  const query = (q || '').trim().toLowerCase();
+  if(!query){ el.innerHTML = '<div class="empty-state"><div class="ei">🔍</div><h3>הקלד לחיפוש</h3></div>'; return; }
+  const list = DB.cases.filter(c =>
+    (c.clientName || '').toLowerCase().includes(query) ||
+    (c.carNum || '').toLowerCase().includes(query) ||
+    (c.num || '').toLowerCase().includes(query) ||
+    (c.surveyorName || '').toLowerCase().includes(query)
+  );
+  const sm = { open:'badge-open', process:'badge-process', wait:'badge-wait', closed:'badge-closed' };
+  const sl = { open:'פתוח', process:'בטיפול', wait:'ממתין', closed:'נסגר' };
+  el.innerHTML = list.length ? list.map(c => `
+    <div class="case-card" onclick="showCaseDetail('${c.id}')">
+      <div class="cc-num ${c.isPrivate ? 'private' : ''}">${c.num}</div>
+      <div class="cc-info"><div class="cc-name">${c.clientName || ''}</div><div class="cc-meta">🚗 ${c.carNum || '--'} · 📅 ${fdate(c.accDate)}</div></div>
+      <span class="badge ${sm[c.status] || ''}">${sl[c.status] || ''}</span>
+    </div>`).join('') : '<div class="empty-state"><div class="ei">🔍</div><h3>לא נמצאו תיקים</h3></div>';
+}
+
+function saveReminder(){
+  const title = document.getElementById('rem-title').value.trim();
+  if(!title){ toast('אנא הזן כותרת', 'err'); return; }
+  const rem = { id: uid(), title, caseId: document.getElementById('rem-case').value || null, date: document.getElementById('rem-date').value, time: document.getElementById('rem-time').value, done: false, createdAt: new Date().toISOString() };
+  DB.reminders.push(rem);
+  save();
+  scheduleReminder(rem);
+  document.getElementById('rem-title').value = '';
+  document.getElementById('rem-date').value = '';
+  document.getElementById('rem-time').value = '';
+  renderStatus();
+  toast('🔔 תזכורת נשמרה', 'ok');
+}
+function scheduleReminder(rem){
+  if(!rem.date || !rem.time) return;
+  const target = new Date(`${rem.date}T${rem.time}`);
+  const diff = target - new Date();
+  if(diff > 0 && diff < 24 * 3600 * 1000){
+    setTimeout(() => {
+      showAlert('תזכורת: ' + rem.title);
+      if('Notification' in window && Notification.permission === 'granted'){
+        new Notification('תזכורת תביעה', { body: rem.title });
+      }
+    }, diff);
+  }
+}
+function doneReminder(id){
+  const r = DB.reminders.find(x => x.id === id);
+  if(r){ r.done = true; save(); renderStatus(); updateStats(); toast('✅ בוצע', 'ok'); }
+}
+function renderStatus(){
+  const sel = document.getElementById('rem-case');
+  sel.innerHTML = '<option value="">-- כללי --</option>' + DB.cases.map(c => `<option value="${c.id}">${c.num} – ${c.clientName || ''}</option>`).join('');
+  const todayStr = today();
+  const urgent = DB.reminders.filter(r => !r.done && r.date && r.date <= todayStr);
+  const urgEl = document.getElementById('urgent-reminders');
+  urgEl.innerHTML = urgent.length ? urgent.map(r => {
+    const c = r.caseId ? DB.cases.find(x => x.id === r.caseId) : null;
+    const overdue = r.date < todayStr;
+    return `<div class="reminder-item ${overdue ? 'overdue' : 'urgent'}"><span style="font-size:22px">${overdue ? '🔴' : '🟠'}</span><div style="flex:1"><div class="ri-title">${r.title}</div><div class="ri-time">${fdate(r.date)}${r.time ? ' ' + r.time : ''}${c ? ' · תיק ' + c.num : ''}</div></div><button type="button" class="btn btn-green btn-sm" onclick="doneReminder('${r.id}')">✓ בוצע</button></div>`;
+  }).join('') : '<div style="text-align:center;padding:20px;color:var(--green);font-weight:700;font-size:16px">✅ אין פעולות דחופות</div>';
+  const sc = document.getElementById('status-cases-list');
+  const prog = { open:14, process:42, wait:70, closed:100 };
+  const pcol = { open:'#1565c0', process:'#f59e0b', wait:'#e85d04', closed:'#2d9e5f' };
+  const sm = { open:'badge-open', process:'badge-process', wait:'badge-wait', closed:'badge-closed' };
+  const sl = { open:'פתוח', process:'בטיפול', wait:'ממתין', closed:'נסגר' };
+  const active = DB.cases.filter(c => c.status !== 'closed').slice(0, 8);
+  sc.innerHTML = active.length ? active.map(c => `<div class="status-card"><div class="sc-head"><div class="sc-title">${c.num} – ${c.clientName || ''}</div><span class="badge ${sm[c.status] || ''}">${sl[c.status] || ''}</span></div><div class="progress-bar"><div class="pb-fill" style="width:${prog[c.status] || 0}%;background:${pcol[c.status] || '#1565c0'}"></div></div><div style="font-size:14px;color:var(--text2)">${c.carNum || '--'} · ${fdate(c.accDate)}${c.total ? ' · ' + fmt(c.total) : ''}</div></div>`).join('') : '<div class="empty-state" style="padding:20px"><div class="ei">📊</div><h3>אין תיקים פעילים</h3></div>';
+}
+
+function renderDashboard(){
+  const recent = DB.cases.slice().sort((a,b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0,5);
+  const el = document.getElementById('recent-cases-list');
+  const sm = { open:'badge-open', process:'badge-process', wait:'badge-wait', closed:'badge-closed' };
+  const sl = { open:'פתוח', process:'בטיפול', wait:'ממתין', closed:'נסגר' };
+  el.innerHTML = recent.length ? recent.map(c => `<div class="case-card" onclick="showCaseDetail('${c.id}')"><div class="cc-num ${c.isPrivate ? 'private' : ''}">${c.num}</div><div class="cc-info"><div class="cc-name">${c.clientName || '--'}</div><div class="cc-meta">🚗 ${c.carNum || '--'} · 📅 ${fdate(c.accDate)}${c.total ? ' · 💰 ' + fmt(c.total) : ''}</div></div><span class="badge ${sm[c.status] || ''}">${sl[c.status] || ''}</span></div>`).join('') : '<div class="empty-state"><div class="ei">📁</div><h3>אין תיקים עדיין</h3><p>לחץ "תביעה חדשה" להתחיל</p></div>';
+}
+function updateStats(){
+  const openCount = DB.cases.filter(c => c.status === 'open').length;
+  const processCount = DB.cases.filter(c => c.status === 'process').length;
+  const waitCount = DB.cases.filter(c => c.status === 'wait').length;
+  const closedCount = DB.cases.filter(c => c.status === 'closed').length;
+  const alertCount = DB.reminders.filter(r => !r.done && r.date && r.date <= today()).length;
+  ['st-open','hs-open'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = openCount; });
+  ['st-process','hs-process'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = processCount; });
+  document.getElementById('st-wait').textContent = waitCount;
+  ['st-closed','hs-closed'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = closedCount; });
+  document.getElementById('db-open').textContent = openCount + processCount + waitCount;
+  document.getElementById('db-contacts').textContent = DB.contacts.length;
+  document.getElementById('db-alerts').textContent = alertCount || '';
+  document.getElementById('nav-open-count').textContent = openCount + processCount + waitCount;
+  document.getElementById('bnav-count').textContent = openCount + processCount + waitCount;
+}
+
+function seedData(){
+  if(DB.cases.length > 0 || DB.privateClients.length > 0) return;
+  const surveyorId = uid();
+  const insurerA = uid();
+  const insurerB = uid();
+  DB.surveyors.push({ id: surveyorId, name:'שלמה לוי', phone:'03-9999999', email:'shm@levi.co.il', num:'SV-100' });
+  DB.insurers.push({ id: insurerA, name:'מגדל ביטוח', phone:'*4000', email:'claims@migdal.co.il', policy:'' });
+  DB.insurers.push({ id: insurerB, name:'הפניקס', phone:'*2650', email:'claims@phoenix.co.il', policy:'' });
+  DB.contacts.push({ id: uid(), name:'שלמה לוי', type:'surveyor', phone:'03-9999999', email:'shm@levi.co.il', company:'', notes:'שמאי מנוסה' });
+  DB.contacts.push({ id: uid(), name:'מגדל ביטוח', type:'insurer', phone:'*4000', email:'claims@migdal.co.il', company:'מגדל', notes:'' });
+  DB.cases.push({ id: uid(), num:'T-1001', status:'process', clientName:'ישראל ישראלי', clientPhone:'052-1234567', carNum:'123-45-678', carMake:'טויוטה', carModel:'קורולה', carYear:'2021', accDate:'2026-01-10', accTime:'14:30', location:'כביש 4, פתח תקווה', accType:'פגיעה מאחור', surveyorName:'שלמה לוי', insurerName:'מגדל ביטוח', isPrivate:false, docs:{license_front:'רישיון.jpg'}, createdAt:'2026-01-10T15:00:00Z', updatedAt:'2026-01-10T15:00:00Z' });
+  const pcId = uid();
+  DB.privateClients.push({ id: pcId, num:'P-101', clientType:'madrag', name:'רחל לוי', phone:'054-7654321', carNum:'111-22-333', make:'מאזדה', model:'3', year:'2019', km:'72000', accType:'חניה', damageZones:['פגוש אחורי','תא מטען'], noDamage:'דלתות ימין תקינות', workItems:[{desc:'פגוש אחורי',amount:2200},{desc:'תא מטען',amount:1800}], vatPct:18, discount:0, subtotal:4000, vatAmt:720, total:4720, status:'open', notes:'לקוח מדרג – לדווח בסגירה', createdAt:'2026-01-05T10:00:00Z', updatedAt:'2026-01-05T10:00:00Z' });
+  DB.cases.push({ id: pcId, num:'P-101', status:'open', clientName:'רחל לוי', clientPhone:'054-7654321', carNum:'111-22-333', carMake:'מאזדה', carModel:'3', carYear:'2019', km:'72000', accDate:'2026-01-05', accType:'חניה', isPrivate:true, clientType:'madrag', total:4720, docs:{}, createdAt:'2026-01-05T10:00:00Z', updatedAt:'2026-01-05T10:00:00Z' });
+  DB.reminders.push({ id: uid(), title:'לבדוק סטטוס אישור תיקון – ישראל', caseId: DB.cases[0].id, date: today(), time:'10:00', done:false, createdAt: new Date().toISOString() });
+  save();
+}
+
+function boot(){
+  load();
+  normalizeData();
+  seedData();
+  bindModalClose();
+  if('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  updateStats();
+  renderDashboard();
+  initPrivate();
+  initNewCase();
+  renderDocsPage();
+  renderContacts('all');
+  renderStatus();
+  DB.reminders.filter(r => !r.done).forEach(scheduleReminder);
+  const todays = DB.reminders.filter(r => !r.done && r.date === today());
+  if(todays.length) setTimeout(() => showAlert(`יש לך ${todays.length} תזכורות להיום`), 1200);
+}
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>
